@@ -1,1 +1,242 @@
+# ==========================================
+#   Parcial P2, Sistema de gestion de usuarios y tareas
+# ==========================================
+# Daniel Felipe Corredor 
+# Estructuras de almacenamiento Sistema CRUD para gestionar usuarios y tareas
+# ==========================================
 
+# ----- ESTRUCTURAS DE ALMACENAMIENTO -----
+usuarios = []
+tareas = []
+
+
+# ==========================================
+# FUNCIONES AUXILIARES
+# ==========================================
+def buscar_usuario_por_id(id_usuario):
+    """Busca un usuario por su ID en la lista de usuarios"""
+    for usuario in usuarios:
+        if usuario["id"] == id_usuario:
+            return usuario
+    return None
+
+
+def listar_tareas_por_usuario(id_usuario):
+    """Muestra las tareas asignadas a un usuario específico"""
+    tareas_usuario = [t for t in tareas if t["id_usuario"] == id_usuario]
+    if tareas_usuario:
+        print(f"\nTareas del usuario con ID {id_usuario}:")
+        for tarea in tareas_usuario:
+            print(f"ID: {tarea['id_tarea']} - Descripción: {tarea['descripcion']} - Estado: {tarea['estado']}")
+    else:
+        print("\nEste usuario no tiene tareas asignadas.")
+
+
+def reporte_tareas_por_estado():
+    """Genera un reporte del total de tareas por estado"""
+    pendientes = len([t for t in tareas if t["estado"].lower() == "pendiente"])
+    completadas = len([t for t in tareas if t["estado"].lower() == "completada"])
+    print(f"\n--- REPORTE DE TAREAS ---")
+    print(f"Tareas Pendientes: {pendientes}")
+    print(f"Tareas Completadas: {completadas}")
+    print(f"Total Tareas: {len(tareas)}")
+
+
+# ==========================================
+# CRUD USUARIOS
+# ==========================================
+def crear_usuario():
+    """Crea un nuevo usuario y lo agrega a la lista"""
+    id_usuario = input("Ingrese ID del usuario: ")
+    if buscar_usuario_por_id(id_usuario):
+        print("Ya existe un usuario con ese ID.")
+        return
+    nombre = input("Ingrese nombre: ")
+    contacto = input("Ingrese contacto: ")
+    rol = input("Ingrese rol: ")
+    usuarios.append({"id": id_usuario, "nombre": nombre, "contacto": contacto, "rol": rol})
+    print("Usuario creado exitosamente.")
+
+
+def consultar_usuario():
+    """Consulta los usuarios registrados"""
+    if not usuarios:
+        print("No hay usuarios registrados.")
+        return
+    print("\n--- LISTA DE USUARIOS ---")
+    for usuario in usuarios:
+        print(f"ID: {usuario['id']} | Nombre: {usuario['nombre']} | Contacto: {usuario['contacto']} | Rol: {usuario['rol']}")
+
+
+def actualizar_usuario():
+    """Permite modificar la información de un usuario"""
+    id_usuario = input("Ingrese el ID del usuario a actualizar: ")
+    usuario = buscar_usuario_por_id(id_usuario)
+    if usuario:
+        print(f"Editando usuario {usuario['nombre']}")
+        usuario["nombre"] = input("Nuevo nombre: ") or usuario["nombre"]
+        usuario["contacto"] = input("Nuevo contacto: ") or usuario["contacto"]
+        usuario["rol"] = input("Nuevo rol: ") or usuario["rol"]
+        print("Usuario actualizado correctamente.")
+    else:
+        print("Usuario no encontrado.")
+
+
+def eliminar_usuario():
+    """Elimina un usuario de la lista"""
+    id_usuario = input("Ingrese el ID del usuario a eliminar: ")
+    usuario = buscar_usuario_por_id(id_usuario)
+    if usuario:
+        usuarios.remove(usuario)
+        print("Usuario eliminado correctamente.")
+    else:
+        print("Usuario no encontrado.")
+
+
+def menu_usuario():
+    """Menú de gestión de usuarios"""
+    while True:
+        print("\n--- MENÚ USUARIO ---")
+        print("1. Crear Usuario")
+        print("2. Consultar Usuarios")
+        print("3. Actualizar Usuario")
+        print("4. Eliminar Usuario")
+        print("5. Volver al Menú Principal")
+        opcion = input("Seleccione una opción: ")
+
+        if opcion == "1":
+            crear_usuario()
+        elif opcion == "2":
+            consultar_usuario()
+        elif opcion == "3":
+            actualizar_usuario()
+        elif opcion == "4":
+            eliminar_usuario()
+        elif opcion == "5":
+            break
+        else:
+            print("Opción inválida. Intente de nuevo.")
+
+
+# ==========================================
+# CRUD TAREAS
+# ==========================================
+def crear_tarea():
+    """Crea una tarea y la asigna a un usuario existente"""
+    id_tarea = input("Ingrese ID de la tarea: ")
+    id_usuario = input("Ingrese ID del usuario asignado: ")
+    usuario = buscar_usuario_por_id(id_usuario)
+    if not usuario:
+        print("No existe un usuario con ese ID. No se puede crear la tarea.")
+        return
+    descripcion = input("Descripción de la tarea: ")
+    estado = input("Estado de la tarea (Pendiente/Completada): ").capitalize()
+    tareas.append({"id_tarea": id_tarea, "id_usuario": id_usuario, "descripcion": descripcion, "estado": estado})
+    print("Tarea creada exitosamente.")
+
+
+def consultar_tarea():
+    """Consulta tareas por usuario o por estado"""
+    if not tareas:
+        print("No hay tareas registradas.")
+        return
+    print("\n--- CONSULTAR TAREAS ---")
+    print("1. Todas las tareas")
+    print("2. Por usuario")
+    print("3. Por estado")
+    opcion = input("Seleccione una opción: ")
+
+    if opcion == "1":
+        for tarea in tareas:
+            print(f"ID: {tarea['id_tarea']} | Usuario: {tarea['id_usuario']} | Desc: {tarea['descripcion']} | Estado: {tarea['estado']}")
+    elif opcion == "2":
+        id_usuario = input("Ingrese el ID del usuario: ")
+        listar_tareas_por_usuario(id_usuario)
+    elif opcion == "3":
+        estado = input("Ingrese el estado (Pendiente/Completada): ").capitalize()
+        filtradas = [t for t in tareas if t["estado"] == estado]
+        for t in filtradas:
+            print(f"ID: {t['id_tarea']} | Usuario: {t['id_usuario']} | Desc: {t['descripcion']} | Estado: {t['estado']}")
+    else:
+        print("Opción inválida.")
+
+
+def actualizar_tarea():
+    """Actualiza la información de una tarea"""
+    id_tarea = input("Ingrese el ID de la tarea a actualizar: ")
+    tarea = next((t for t in tareas if t["id_tarea"] == id_tarea), None)
+    if tarea:
+        tarea["descripcion"] = input("Nueva descripción: ") or tarea["descripcion"]
+        tarea["estado"] = input("Nuevo estado (Pendiente/Completada): ").capitalize() or tarea["estado"]
+        print("Tarea actualizada correctamente.")
+    else:
+        print("Tarea no encontrada.")
+
+
+def eliminar_tarea():
+    """Elimina una tarea del sistema"""
+    id_tarea = input("Ingrese el ID de la tarea a eliminar: ")
+    tarea = next((t for t in tareas if t["id_tarea"] == id_tarea), None)
+    if tarea:
+        tareas.remove(tarea)
+        print("Tarea eliminada correctamente.")
+    else:
+        print("Tarea no encontrada.")
+
+
+def menu_tareas():
+    """Menú de gestión de tareas"""
+    while True:
+        print("\n--- MENÚ TAREAS ---")
+        print("1. Crear Tarea")
+        print("2. Consultar Tareas")
+        print("3. Actualizar Tarea")
+        print("4. Eliminar Tarea")
+        print("5. Reporte de Tareas por Estado")
+        print("6. Volver al Menú Principal")
+        opcion = input("Seleccione una opción: ")
+
+        if opcion == "1":
+            crear_tarea()
+        elif opcion == "2":
+            consultar_tarea()
+        elif opcion == "3":
+            actualizar_tarea()
+        elif opcion == "4":
+            eliminar_tarea()
+        elif opcion == "5":
+            reporte_tareas_por_estado()
+        elif opcion == "6":
+            break
+        else:
+            print("Opción inválida. Intente de nuevo.")
+
+
+# ==========================================
+# MENÚ PRINCIPAL
+# ==========================================
+def menu_principal():
+    """Control principal del sistema"""
+    while True:
+        print("\n=== SISTEMA DE CONTROL DE TAREAS ===")
+        print("1. Menú Usuario")
+        print("2. Menú Tareas")
+        print("3. Salir")
+        opcion = input("Seleccione una opción: ")
+
+        if opcion == "1":
+            menu_usuario()
+        elif opcion == "2":
+            menu_tareas()
+        elif opcion == "3":
+            print("Saliendo del sistema... ¡Hasta luego!")
+            break
+        else:
+            print("Opción inválida. Intente de nuevo.")
+
+
+# ==========================================
+# EJECUCIÓN PRINCIPAL
+# ==========================================
+if __name__ == "__main__":
+    menu_principal()
